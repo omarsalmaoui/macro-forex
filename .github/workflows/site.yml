@@ -1,0 +1,51 @@
+name: Site Macro Forex
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "7,37 * * * *"
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Les mois déjà téléchargés sont gardés d'un passage à l'autre
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/calendrier_forex
+          key: donnees-${{ github.run_id }}
+          restore-keys: donnees-
+      - run: python generer.py
+        env:
+          PYTHONUNBUFFERED: "1"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      # GitHub coupe les tâches planifiées après 60 jours sans activité : une petite trace par mois l'évite
+      - name: Garder la tâche active
+        run: |
+          m=$(date +%Y-%m)
+          if [ "$(cat .actif 2>/dev/null)" != "$m" ]; then
+            echo "$m" > .actif
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .actif && git commit -m "Actif $m" && git push
+          fi

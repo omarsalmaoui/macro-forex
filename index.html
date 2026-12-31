@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#24364b">
+<title>Macro Forex</title>
+<style>
+:root { --fond:#f3f5f8; --carte:#fff; --texte:#1d232b; --doux:#5b6470; --trait:#dde2e9; --bleu:#24364b;
+  --accent:#2f6fb2; --haut:#16803c; --haut-f:#e6f4ea; --bas:#c0262d; --bas-f:#fdeaea; --neu:#5b6470; --neu-f:#eceff3;
+  --ambre:#8a5a00; --ambre-f:#fff3d9; }
+@media (prefers-color-scheme: dark) { :root { --fond:#12171e; --carte:#1b222c; --texte:#e8ecf1; --doux:#a3adba;
+  --trait:#303a47; --bleu:#c9d8ea; --accent:#5b9be0; --haut:#5fce86; --haut-f:#17331f; --bas:#ff8a8a; --bas-f:#3d1c1e;
+  --neu:#b4bdc9; --neu-f:#28313d; --ambre:#f0c266; --ambre-f:#3a2e14; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--fond); color:var(--texte); font:16px/1.55 "Segoe UI",Tahoma,Arial,sans-serif; }
+.page { max-width:1240px; margin:0 auto; padding:20px 20px 60px; }
+header { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+h1 { font-size:22px; margin:0; color:var(--bleu); }
+h2 { font-size:19px; margin:34px 0 12px; color:var(--bleu); }
+h3 { font-size:15px; margin:0 0 8px; }
+button, select, input { font:inherit; color:inherit; }
+select { padding:6px 10px; border:1px solid var(--trait); border-radius:6px; background:var(--carte); }
+form { display:flex; gap:10px; margin:18px 0 10px; }
+#q { flex:1; min-width:0; padding:12px 16px; font-size:19px; border:2px solid var(--trait); border-radius:8px; background:var(--carte); }
+#q:focus { border-color:var(--accent); outline:none; }
+#go { padding:0 28px; border:0; border-radius:8px; background:#2a66a5; color:#fff; font-weight:600; cursor:pointer; }
+#go:disabled { opacity:.55; cursor:wait; }
+#cf { align-items:center; flex-wrap:wrap; } #cf select { flex:1 1 130px; min-width:0; padding:12px 10px; font-size:18px; border-width:2px; border-radius:8px; }
+#cgo { flex:0 1 auto; padding:13px 28px; border:0; border-radius:8px; background:#2a66a5; color:#fff; font-weight:600; cursor:pointer; } #cgo:disabled { opacity:.55; cursor:wait; }
+.cmp th, .cmp td { width:36%; } .cmp th:first-child, .cmp td:first-child { width:28%; } .cmp td b { font-size:18px; } .cmp td.mieux { background:var(--haut-f); } .cmp th { font-size:16px; } .cmp + .verdict, #cres .verdict { margin-top:12px; }
+.marches { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin:10px 0 12px; }
+.marches button { padding:10px 12px; border:1px solid var(--trait); border-radius:8px; background:var(--carte); cursor:pointer; text-align:start; font-weight:600; }
+.marches button span { display:block; margin-top:4px; font-weight:600; font-size:14px; background:none; padding:0; } .marches button[aria-pressed=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+#aq { flex:1; min-width:0; padding:12px 16px; font-size:18px; border:2px solid var(--trait); border-radius:8px; background:var(--carte); } #ago { padding:0 24px; border:0; border-radius:8px; background:#2a66a5; color:#fff; font-weight:600; cursor:pointer; }
+.soc { max-height:460px; overflow:auto; border:1px solid var(--trait); border-radius:8px; } .soc tbody tr { cursor:pointer; } .soc tbody tr:hover { background:var(--neu-f); } .soc th { position:sticky; top:0; background:var(--carte); } .soc td, .soc th { padding:8px; } .soc button { border:0; background:none; padding:0; font-weight:600; color:var(--accent); cursor:pointer; text-align:start; }
+ol.m { margin:0; padding-inline-start:22px; } ol.m li { margin:4px 0; }
+@media (max-width:560px) { .soc { font-size:14px; } .soc td, .soc th { padding:7px 5px; } #ago { padding:0 16px; } }
+.fac td:nth-child(2) { width:24%; } .fac td:nth-child(3) { width:18%; } #mres .chiffres { margin-top:12px; } #mres .table { margin-top:4px; }
+@media (max-width:560px) { .marches { grid-template-columns:1fr 1fr; } .fac { font-size:14px; } #cgo { flex:1 1 100%; } .cmp { font-size:14px; } }
+.puces { display:flex; flex-wrap:wrap; gap:8px; }
+.puces button { padding:5px 13px; border:1px solid var(--trait); border-radius:6px; background:var(--carte); cursor:pointer; }
+.puces button:hover { border-color:var(--accent); }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+#etat { margin:16px 0 0; color:var(--doux); }
+#etat.err, .avert { color:var(--ambre); background:var(--ambre-f); padding:10px 14px; border-radius:6px; }
+nav { display:flex; flex-wrap:wrap; gap:4px 20px; margin-top:14px; } nav a { color:var(--accent); }
+.bloc { background:var(--carte); border:1px solid var(--trait); border-radius:8px; padding:18px 20px; }
+.verdict { margin-bottom:12px; }
+.verdict .tete { display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:20px; font-weight:700; }
+.verdict p { margin:8px 0 0; }
+.verdict .doux, .doux { color:var(--doux); font-size:14px; }
+.tag { display:inline-block; padding:2px 10px; border-radius:5px; font-size:14px; font-weight:600; white-space:nowrap; }
+.h { color:var(--haut); background:var(--haut-f); } .b { color:var(--bas); background:var(--bas-f); }
+.n { color:var(--neu); background:var(--neu-f); } .a { color:var(--ambre); background:var(--ambre-f); }
+.cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr)); gap:16px; align-items:start; }
+.dev > .tete { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; }
+.dev .tete strong { font-size:20px; }
+.ind { border-top:1px solid var(--trait); padding:14px 0; } .ind:last-child { padding-bottom:0; } .dev > .tete { padding-bottom:12px; }
+.ind h3 { display:flex; justify-content:space-between; gap:10px; }
+.chiffres { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.chiffres div span { display:block; font-size:13px; color:var(--doux); }
+.chiffres b { font-size:18px; font-weight:600; font-variant-numeric:tabular-nums; unicode-bidi:isolate; }
+.chiffres .now b { font-size:25px; line-height:1.2; }
+.ind h3.sous { margin:14px 0 4px; color:var(--doux); font-size:15px; } .defile { overflow-x:auto; } .tri td, .tri th { padding:7px 8px; } .tri { margin-bottom:8px; } .ind .doux + h3 { margin-top:18px; }
+.lecture { margin:8px 0 0; font-size:15px; }
+.histo { margin-top:8px; display:flex; flex-wrap:wrap; gap:4px 14px; font-size:14px; color:var(--doux); font-variant-numeric:tabular-nums; }
+.histo span { unicode-bidi:isolate; }
+details { margin-top:6px; } summary { cursor:pointer; color:var(--accent); font-size:14px; }
+.table { overflow-x:auto; padding:0; }
+table { border-collapse:collapse; width:100%; font-size:15px; }
+th, td { padding:9px 12px; text-align:start; border-bottom:1px solid var(--trait); vertical-align:top; }
+th { font-size:13px; color:var(--doux); font-weight:600; white-space:nowrap; } tr:last-child td { border-bottom:0; }
+td.x { white-space:nowrap; font-variant-numeric:tabular-nums; } bdi { unicode-bidi:isolate; }
+tr.jour td { background:var(--neu-f); font-weight:600; font-size:14px; }
+.news { list-style:none; margin:0 0 14px; padding:0; } .news li { padding:9px 0; border-top:1px solid var(--trait); }
+.news a { color:inherit; text-decoration:none; font-weight:600; } .news a:hover { text-decoration:underline; color:var(--accent); }
+.news .doux { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:3px; align-items:center; }
+.styles { display:flex; margin:0 0 12px; border:1px solid var(--trait); border-radius:8px; overflow:hidden; background:var(--carte); }
+.styles button { flex:1; padding:10px 6px; border:0; background:none; cursor:pointer; font-weight:600; }
+.styles button small { display:block; font-weight:400; font-size:13px; }
+.styles button + button { border-inline-start:1px solid var(--trait); }
+.styles button[aria-pressed=true] { background:#2a66a5; color:#fff; }
+.verdict .gros { font-size:18px; font-weight:600; margin:10px 0 0; }
+.verdict h3 { margin:16px 0 4px; color:var(--doux); }
+.duo { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:0 28px; }
+ul.w { list-style:none; margin:6px 0 0; padding:0; } ul.w li { margin:6px 0; } .w .tag { min-width:38px; text-align:center; padding:1px 6px; }
+ul.m { margin:0; padding-inline-start:20px; } ul.m li { margin:5px 0; }
+@media (max-width:560px) { .page { padding:14px 12px 50px; } h1 { font-size:18px; } .bloc:not(.table) { padding:14px; } .puces { flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; } .puces button { flex:none; padding:9px 14px; } th, td { padding:8px; } .chiffres { grid-template-columns:repeat(2,1fr); } form { flex-wrap:wrap; } #q { flex-basis:100%; } #go { padding:10px 28px; } }
+</style>
+</head>
+<body><div class="page">
+<header><h1 id="titre"></h1><select id="langue" aria-label="Langue"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></header>
+<form id="f"><input id="q" dir="ltr" autocomplete="off" spellcheck="false"><button id="go"></button></form>
+<div class="puces" id="puces" dir="ltr"></div>
+<div id="etat" role="status"></div>
+<main id="res"></main>
+<section id="cmp"><h2 id="cmpt"></h2><p class="doux" id="cmpi"></p>
+<form id="cf"><select id="ca"></select><b id="cv"></b><select id="cb"></select><button id="cgo"></button></form>
+<div id="cres" role="status"></div></section>
+<section id="mar"><h2 id="mart"></h2><p class="doux" id="mari"></p><div class="marches" id="mpuces"></div><div id="mres" role="status"></div></section>
+<section id="act"><h2 id="actt"></h2><p class="doux" id="acti"></p>
+<form id="af"><input id="aq" dir="ltr" autocomplete="off" spellcheck="false" list="al"><datalist id="al"></datalist><button id="ago"></button></form>
+<div id="ares" role="status"></div></section>
+</div>
+<script>
+const TX = {
+ ar:{titre:"ماكرو فوركس: حالة كل عملة",ph:"اكتب عملة أو زوجًا: GBP أو GBPUSD",go:"حلّل",charge:"جارٍ تحميل الأرقام… أول مرة لكل عملة قد تأخذ حوالي دقيقة.",
+  err:"تعذّر التحميل: ",stop:"البرنامج متوقف. افتحه من جديد من الأيقونة على سطح المكتب.",maj:"آخر تحديث",act:"تحديث الأرقام",
+  verdict:"الخلاصة الذكية",swing:"سوينغ",day:"تداول يومي",scalp:"سكالبينغ",duree:{swing:"أيام إلى أسابيع",day:"خلال اليوم",scalp:"دقائق"},cmp:"قارن بين عملتين",cmpi:"اختر عملتين (مثل GBP مع JPY)، ثم اضغط «قارن».",act2:"حلّل سهم شركة",acti:"اكتب رمز شركة أمريكية (AAPL، NVDA، TSLA، JPM…) أو اختر من جدول ناسداك.",aph:"مثال: NVDA",aincl:"لم أجد هذا السهم. توجد هنا أسهم S&P 500 وناسداك 100 فقط. اكتب الرمز، مثل NVDA.",ainc:"لم أجد هذا السهم. اكتب رمزه في البورصة الأمريكية، مثل NVDA.",socno:"لم أستطع تحميل الشركات الآن (الاتصال بطيء). حدّث الصفحة بعد لحظات.",soc:"أكبر 30 شركة في ناسداك",soci:"مرتبة حسب قيمتها. الأرباح والمبيعات: النمو مقارنة بالعام الماضي. اضغط على شركة لترى تحليلها.",socc:["الشركة","السعر / أسبوع","الأرباح","المبيعات"],perte:"خسارة",mguide:"كيف تحلله خطوة بخطوة؟",afort:"قوي",afaible:"ضعيف",aprix:["السعر هابط الآن،","السعر بدون اتجاه واضح الآن،","السعر طالع الآن،"],ares:["ونتائج الشركة ضعيفة.","ونتائج الشركة مختلطة.","ونتائج الشركة قوية."],acontre:"انتبه: السعر عكس نتائج الشركة. قد يكون السبب السوق كله، أو توقعات الأشهر القادمة، أو خبرًا جديدًا.",asur:"اعتمادًا على ماذا؟",a1:"الربح لكل سهم (آخر نتيجة)",a1x:"أعلى من المتوقع = جيد. السوق يقارن دائمًا بالمتوقع.",a2:"نمو الأرباح في سنة",a2x:"هل تربح الشركة أكثر من العام الماضي؟",a3:"نمو المبيعات في سنة",a3x:"هل تبيع أكثر من نفس الربع من العام الماضي؟",a4:"النتائج القادمة",a4x:"السعر قد يتحرك بقوة في هذا اليوم.",aregle:"قوي: الربح أعلى من المتوقع بأكثر من 1%، أو نمو 10% أو أكثر. ضعيف: أقل من المتوقع، أو بلا نمو. الأرقام قد تتأثر بمبالغ استثنائية (ضرائب، استثمارات). السعر متأخر حوالي 15 دقيقة.",aguide:["انظر إلى السوق أولًا: إذا كان ناسداك هابطًا فأغلب الأسهم تهبط معه.","هل ربحت الشركة أكثر من المتوقع؟","هل الأرباح والمبيعات تنمو؟","ماذا تتوقع الشركة للأشهر القادمة؟ هذا يحرك السعر أكثر من النتيجة نفسها. ابحث عنه في الأخبار.","هل السعر فوق متوسط 50 يومًا؟","كم بقي على النتائج القادمة؟ قبلها بقليل يكون الخطر أكبر."],mar:"الذهب والبترول والناسداك",mari:"اختر واحدًا لترى هل هو طالع أم هابط، ولماذا.",up:"طالع",down:"هابط",flat:"بدون اتجاه",mclair:"السعر والعوامل متفقة",mj:"آخر يوم",msem:"أسبوع",mmois:"شهر",mfac:"ما الذي يؤثر فيه الآن؟",mfc:["العامل","الآن","تأثيره"],mavant:"قبل شهر",pousse:"يرفعه",pese:"يُنزله",neutre0:"لا تأثير",mnc:"للمعلومة",mtot:"مجموع العوامل",msavoir:"ما يجب أن تعرفه",mnews:"آخر الأخبار",mregle:"كل عامل يعطي +1 إذا كان يرفع السعر و‎-1 إذا كان يُنزله. المقارنة مع الشهر الماضي. المجموع +2 أو أكثر = إلى الأعلى، ‎-2 أو أقل = إلى الأسفل. الأسعار قد تتأخر بضع دقائق.",moy:"متوسط % يومًا",trop:"خدمة الأخبار مشغولة الآن. حاول بعد بضع دقائق.",contre:"مع",cgo:"قارن",c1:"الأول",c2:"الثاني",total:"المجموع",cconc:"الخلاصة: من الأقوى؟",cfort:"{a} أقوى بوضوح من {b}.",cplus:"{a} أقوى من {b}.",cpeu:"{a} و{b} متقاربتان، مع أفضلية خفيفة لـ {a}.",cegal:"{a} و{b} متساويتان الآن: لا توجد عملة أقوى بوضوح.",cpourq:"لماذا {a} أقوى؟",cmais:"ما هو في صالح {b}",cpour:"في صالح {a}",cpaire:"ماذا يعني هذا لزوج {p}؟",cmeme:"اختر اثنين مختلفين.",cecart:"فائدة أعلى",forces:"قوة كل عملة، ولماذا",pourquoi:"لماذا؟",dates:"مواعيد تهمك",bascule:"ما الذي يُضعف هذا السيناريو؟",bascule0:"ما الذي قد يعطي اتجاهًا؟",calc:"كيف حُسب؟",rienfort:"لا إعلانات قوية في هذه المدة.",clair:"إشارة واضحة",moyen:"إشارة متوسطة",flou:"بدون اتجاه",aide:"تحليل آلي بقواعد ثابتة، وليس إشارة شراء أو بيع.",vieux:"تنبيه: هذه الأرقام قديمة، آخر تحديث منذ أكثر من 3 ساعات.",auto:"يتجدد وحده كل نصف ساعة تقريبًا",dev:"أرقام كل عملة",news:"الأخبار السياسية والبنك المركزي",venir:"ما سيصدر قريبًا",sem:"إعلانات هذا الأسبوع",meth:"طريقة الحساب",
+  avant:"كان",now:"الآن",prevu:"كان متوقعًا",next:"القادم",attendu:"متوقع",pasprevu:"التوقع لم يُنشر بعد",pasdate:"التاريخ غير معروف بعد",publie:"نُشر في",
+  gan:"النمو الاقتصادي في العام (GDP)",gavant:"عام % كله",gnow:"آخر 12 شهرًا (%)",gatt:"المتوقع لعام %",gtri:"كل ربع من عام %",gsorti:"صدر",gyoy:"على سنة",gq:["الربع الأول","الربع الثاني","الربع الثالث","الربع الرابع"],gpas:"لم يصدر بعد",gexp:"الربع = 3 أشهر. «صدر» هو النمو مقارنة بالأشهر الثلاثة التي قبلها، و«على سنة» مقارنة بنفس الربع من العام الماضي. الأرقام 1-3 و4-6… هي الأشهر. أرقام العام والتوقعات من صندوق النقد الدولي",gus:"في أمريكا يُحسب رقم الربع كأنه استمر عامًا كاملًا، لذلك يظهر أكبر من بقية الدول.",histo:"القيم السابقة",cest:"ما معنى هذا؟",score:"النتيجة",h:"صاعد",b:"هابط",n:"محايد",court:"هذا الأسبوع",fond:"الاتجاه العام",
+  vosmed:"من المصادر التي اخترتها (العناوين بالإنجليزية)",loc:"من الصحافة العربية",vide:"لا توجد عناوين مهمة في آخر 3 أيام.",
+  cols:["الساعة","العملة","الإعلان","صدر","المتوقع","السابق"],colsv:["الساعة","العملة","الموعد","المتوقع","السابق"],attente:"لم يصدر بعد",passe:"صدر",pol:"سياسي",
+  impact:"كيف تؤثر الأخبار عادةً: التوتر والحرب يدفعان المستثمرين نحو الدولار والين والفرنك والذهب. الرسوم الجمركية والأزمات السياسية تُضعف غالبًا عملة البلد المتضرر. كلام البنك المركزي عن رفع الفائدة يدعم العملة، وعن خفضها يُضعفها. الأخبار لا تدخل في حساب النتيجة.",rien:"لا شيء."},
+ fr:{titre:"Macro Forex : l'état de chaque devise",ph:"Écris une devise ou une paire : GBP ou GBPUSD",go:"Analyser",charge:"Chargement des chiffres… La première fois, compte environ une minute par devise.",
+  err:"Chargement impossible : ",stop:"Le programme est arrêté. Relance-le avec l'icône du bureau.",maj:"Mis à jour",act:"Actualiser les chiffres",
+  verdict:"Résumé intelligent",swing:"Swing",day:"Day trading",scalp:"Scalping",duree:{swing:"jours à semaines",day:"dans la journée",scalp:"minutes"},cmp:"Comparer deux devises",cmpi:"Choisis deux devises (GBP et JPY par exemple), puis « Comparer ».",act2:"Analyser une action",acti:"Écris le symbole d'une société américaine (AAPL, NVDA, TSLA, JPM…) ou choisis dans le tableau du Nasdaq.",aph:"Exemple : NVDA",aincl:"Action introuvable. Ici : seulement les actions du S&P 500 et du Nasdaq 100. Écris le symbole, par exemple NVDA.",ainc:"Action introuvable. Écris son symbole à la Bourse américaine, par exemple NVDA.",socno:"Sociétés non chargées (connexion lente). Actualise dans un instant.",soc:"Les 30 plus grandes sociétés du Nasdaq",soci:"Classées par valeur. Bénéfices et ventes : croissance sur 1 an. Clique sur une société pour voir son analyse.",socc:["Société","Prix / semaine","Bénéfices","Ventes"],perte:"perte",mguide:"Comment l'analyser, étape par étape ?",afort:"Fort",afaible:"Faible",aprix:["Le prix baisse en ce moment,","Le prix n'a pas de direction nette,","Le prix monte en ce moment,"],ares:["et les résultats sont faibles.","et les résultats sont mitigés.","et les résultats sont solides."],acontre:"Attention : le prix va à l'inverse des résultats. La cause peut être le marché entier, les prévisions ou une nouvelle récente.",asur:"En se basant sur quoi ?",a1:"Bénéfice par action (dernier résultat)",a1x:"Mieux que prévu = bon signe. Le marché compare toujours à la prévision.",a2:"Croissance des bénéfices sur 1 an",a2x:"La société gagne-t-elle plus que l'an dernier ?",a3:"Croissance des ventes sur 1 an",a3x:"Vend-elle plus qu'au même trimestre de l'an dernier ?",a4:"Prochains résultats",a4x:"Le prix peut bouger très fort ce jour-là.",aregle:"Fort : bénéfice plus de 1 % au-dessus de la prévision, ou croissance de 10 % et plus. Faible : sous la prévision, ou pas de croissance. Des montants exceptionnels (impôts, placements) peuvent fausser les chiffres. Prix retardé d'environ 15 minutes.",aguide:["Regarde d'abord le marché : si le Nasdaq baisse, la plupart des actions baissent avec lui.","La société a-t-elle gagné plus que prévu ?","Ses bénéfices et ses ventes augmentent-ils ?","Que prévoit-elle pour les prochains mois ? Cela compte souvent plus que le résultat. À chercher dans les nouvelles.","Le prix est-il au-dessus de sa moyenne 50 jours ?","Quand sont les prochains résultats ? Juste avant, le risque est plus grand."],mar:"Or, pétrole et Nasdaq",mari:"Choisis un marché pour voir s'il monte ou baisse, et pourquoi.",up:"Monte",down:"Baisse",flat:"Sans direction",mclair:"Prix et facteurs d'accord",mj:"Dernier jour",msem:"Semaine",mmois:"Mois",mfac:"Qu'est-ce qui l'influence en ce moment ?",mfc:["Facteur","Maintenant","Effet"],mavant:"il y a un mois",pousse:"le fait monter",pese:"le fait baisser",neutre0:"sans effet",mnc:"pour info",mtot:"Total des facteurs",msavoir:"À savoir",mnews:"Dernières nouvelles",mregle:"Chaque facteur donne +1 s'il pousse le prix vers le haut, -1 vers le bas, par rapport au mois dernier. Total +2 ou plus = vers le haut, -2 ou moins = vers le bas. Les prix peuvent avoir quelques minutes de retard.",moy:"Moyenne % jours",trop:"Le service d'actualités est saturé. Réessaie dans quelques minutes.",contre:"et",cgo:"Comparer",c1:"Premier choix",c2:"Deuxième choix",total:"Total",cconc:"Conclusion : qui est plus fort ?",cfort:"{a} est nettement plus fort que {b}.",cplus:"{a} est plus fort que {b}.",cpeu:"{a} et {b} sont proches, avec un léger avantage pour {a}.",cegal:"{a} et {b} sont à égalité : aucune n'est nettement plus forte.",cpourq:"Pourquoi {a} est plus fort ?",cmais:"Ce qui est en faveur de {b}",cpour:"En faveur de {a}",cpaire:"Ce que ça veut dire pour {p}",cmeme:"Choisis deux éléments différents.",cecart:"Taux plus élevé",forces:"Force de chaque devise, et pourquoi",pourquoi:"Pourquoi ?",dates:"Les rendez-vous à surveiller",bascule:"Ce qui affaiblirait ce scénario",bascule0:"Ce qui peut donner une direction",calc:"Comment c'est calculé ?",rienfort:"Aucune annonce forte sur cette durée.",clair:"Signal clair",moyen:"Signal moyen",flou:"Sans direction",aide:"Analyse automatique à règles fixes, pas un signal d'achat ou de vente.",vieux:"Attention : ces chiffres datent de plus de 3 heures.",auto:"se met à jour seul, environ toutes les 30 minutes",dev:"Les chiffres de chaque devise",news:"Actualité politique et banque centrale",venir:"Ce qui va sortir",sem:"Les annonces de cette semaine",meth:"Méthode de calcul",
+  avant:"Avant",now:"Maintenant",prevu:"Était prévu",next:"Prochain",attendu:"prévu",pasprevu:"prévision pas encore publiée",pasdate:"date pas encore connue",publie:"publié le",
+  gan:"Croissance économique sur l'année (PIB)",gavant:"Année % entière",gnow:"Sur 12 mois (%)",gatt:"Prévu pour %",gtri:"Chaque trimestre de %",gsorti:"Sorti",gyoy:"Sur 1 an",gq:["1er trimestre","2e trimestre","3e trimestre","4e trimestre"],gpas:"pas encore sorti",gexp:"Un trimestre = 3 mois. « Sorti » : croissance par rapport aux 3 mois précédents ; « Sur 1 an » : par rapport au même trimestre de l’an dernier. Chiffres annuels et prévisions : FMI",gus:"Aux États-Unis, le chiffre du trimestre est calculé comme s'il durait toute l'année : il paraît donc plus grand que dans les autres pays.",histo:"Valeurs précédentes",cest:"Qu'est-ce que c'est ?",score:"score",h:"Haussier",b:"Baissier",n:"Neutre",court:"Cette semaine",fond:"Tendance de fond",
+  vosmed:"Dans les sources que tu as choisies (titres en anglais)",loc:"Dans la presse francophone",vide:"Pas de titre important ces 3 derniers jours.",
+  cols:["Heure","Devise","Annonce","Résultat","Prévu","Avant"],colsv:["Heure","Devise","Rendez-vous","Prévu","Avant"],attente:"pas encore sorti",passe:"sorti",pol:"politique",
+  impact:"Effet habituel : tensions et guerre poussent vers le dollar, le yen, le franc suisse et l'or. Droits de douane et crises politiques affaiblissent souvent la devise du pays touché. Une banque centrale qui parle de hausse des taux soutient sa devise, de baisse l'affaiblit. L'actualité n'entre pas dans le score.",rien:"Rien."},
+ en:{titre:"Macro Forex: the state of each currency",ph:"Type a currency or a pair: GBP or GBPUSD",go:"Analyse",charge:"Loading the figures… The first time can take up to a minute.",
+  err:"Could not load: ",stop:"The program has stopped. Start it again from the desktop icon.",maj:"Updated",act:"Refresh the figures",
+  verdict:"Smart summary",swing:"Swing",day:"Day trading",scalp:"Scalping",duree:{swing:"days to weeks",day:"within the day",scalp:"minutes"},cmp:"Compare two currencies",cmpi:"Pick two currencies (such as GBP and JPY), then press Compare.",act2:"Analyse a company's stock",acti:"Type a US company's symbol (AAPL, NVDA, TSLA, JPM…) or pick one from the Nasdaq table.",aph:"Example: NVDA",aincl:"Stock not found. Only S&P 500 and Nasdaq 100 stocks are available here. Type the symbol, such as NVDA.",ainc:"Stock not found. Type its US market symbol, such as NVDA.",socno:"Companies could not be loaded (slow connection). Refresh in a moment.",soc:"The 30 largest Nasdaq companies",soci:"Sorted by value. Profit and sales: growth over 1 year. Click a company to see its analysis.",socc:["Company","Price / week","Profit growth","Sales growth"],perte:"loss",mguide:"How to analyse it, step by step",afort:"Strong",afaible:"Weak",aprix:["The price is falling now,","The price has no clear direction now,","The price is rising now,"],ares:["and results are weak.","and results are mixed.","and results are strong."],acontre:"Careful: the price goes against the results. The cause may be the whole market, the outlook or recent news.",asur:"Based on what?",a1:"Earnings per share (latest result)",a1x:"Better than expected = good. The market always compares with the forecast.",a2:"Profit growth over 1 year",a2x:"Does the company earn more than last year?",a3:"Sales growth over 1 year",a3x:"Does it sell more than in the same quarter last year?",a4:"Next results",a4x:"The price can move sharply that day.",aregle:"Strong: earnings more than 1% above forecast, or growth of 10% or more. Weak: below forecast, or no growth. One-off items (tax, investments) can distort figures. Price delayed about 15 minutes.",aguide:["Look at the market first: when the Nasdaq falls, most stocks fall with it.","Did the company earn more than expected?","Are profits and sales growing?","What does it expect for the coming months? That often matters more than the result. Look for it in the news.","Is the price above its 50-day average?","When are the next results? Risk is higher just before."],mar:"Gold, oil and Nasdaq",mari:"Pick a market to see whether it is rising or falling, and why.",up:"Rising",down:"Falling",flat:"No direction",mclair:"Price and drivers agree",mj:"Last day",msem:"Week",mmois:"Month",mfac:"What is moving it now?",mfc:["Driver","Now","Effect"],mavant:"a month ago",pousse:"lifts it",pese:"lowers it",neutre0:"no effect",mnc:"for information",mtot:"Total of drivers",msavoir:"Good to know",mnews:"Latest news",mregle:"Each driver gives +1 if it pushes the price up and -1 if down, compared with last month. Total +2 or more = up, -2 or less = down. Prices may be a few minutes late.",moy:"%-day average",trop:"The news service is busy. Try again in a few minutes.",contre:"and",cgo:"Compare",c1:"First choice",c2:"Second choice",total:"Total",cconc:"Conclusion: which is stronger?",cfort:"{a} is clearly stronger than {b}.",cplus:"{a} is stronger than {b}.",cpeu:"{a} and {b} are close, with a slight edge for {a}.",cegal:"{a} and {b} are level: neither is clearly stronger.",cpourq:"Why is {a} stronger?",cmais:"What favours {b}",cpour:"In favour of {a}",cpaire:"What this means for {p}",cmeme:"Pick two different ones.",cecart:"Higher rate",forces:"Strength of each currency, and why",pourquoi:"Why?",dates:"Dates to watch",bascule:"What would weaken this scenario",bascule0:"What could give a direction",calc:"How is it calculated?",rienfort:"No strong release in this period.",clair:"Clear signal",moyen:"Medium signal",flou:"No direction",aide:"Automatic analysis with fixed rules, not a buy or sell signal.",vieux:"Warning: these figures are more than 3 hours old.",auto:"updates itself about every 30 minutes",dev:"Figures for each currency",news:"Political and central bank news",venir:"Coming up",sem:"This week's releases",meth:"How it is calculated",
+  avant:"Before",now:"Now",prevu:"Was expected",next:"Next",attendu:"expected",pasprevu:"forecast not published yet",pasdate:"date not known yet",publie:"released",
+  gan:"Economic growth over the year (GDP)",gavant:"Full year %",gnow:"Last 12 months (%)",gatt:"Expected for %",gtri:"Each quarter of %",gsorti:"Released",gyoy:"Over 1 year",gq:["1st quarter","2nd quarter","3rd quarter","4th quarter"],gpas:"not released yet",gexp:"A quarter = 3 months. Released: growth compared with the previous 3 months. Over 1 year: compared with the same quarter last year. Yearly figures and forecasts: IMF",gus:"In the US the quarterly figure is calculated as if it lasted a full year, so it looks bigger than in other countries.",histo:"Earlier values",cest:"What is this?",score:"score",h:"Bullish",b:"Bearish",n:"Neutral",court:"This week",fond:"Underlying trend",
+  vosmed:"From the sources you chose",loc:"",vide:"No important headline in the last 3 days.",
+  cols:["Time","Currency","Release","Result","Forecast","Before"],colsv:["Time","Currency","Event","Forecast","Before"],attente:"not out yet",passe:"released",pol:"political",
+  impact:"Usual effect: tension and war push money into the dollar, yen, Swiss franc and gold. Tariffs and political crises often weaken the currency of the country hit. Central bank talk of hikes supports its currency, talk of cuts weakens it. News is not part of the score.",rien:"Nothing."}};
+const $ = i => document.getElementById(i), E = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// nombres signés : gardés de gauche à droite, même au milieu d'une phrase arabe
+const P = s => E(s).replace(/[+\-−]\d+(?:\.\d+)?%?/g, "<bdi dir=\"ltr\">$&</bdi>");
+const B = s => `<bdi dir="ltr">${E(s)}</bdi>`, sg = v => (v > 0 ? "+" : "") + v;
+const lire = (k, d) => { try { return localStorage.getItem(k) || d } catch { return d } }, garder = (k, v) => { try { localStorage.setItem(k, v) } catch {} };
+let lang = lire("lang", "ar"), numero = 0; if (!TX[lang]) lang = "ar";
+const EN_LIGNE = location.port !== "8765", memoire = {};
+let style = lire("style", "swing"), dernier = null; if (!["swing", "day", "scalp"].includes(style)) style = "swing";
+const loc = () => ({ar:"ar-u-nu-latn", fr:"fr", en:"en-GB"})[lang];
+const jj = d => String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0"), jourDe = d => d.toLocaleDateString(loc(), {weekday:"long"}) + " " + jj(d), heureDe = d => d.toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"});
+// heures affichées dans le fuseau de l'appareil
+function heures(l) { const n = Date.now(); l.forEach(c => { const d = new Date(c.iso); c.jour = jourDe(d); c.heure = heureDe(d); if ("passe" in c) c.passe = d < n; }); }
+async function fichier(nom) {      // version en ligne : fichiers préparés toutes les 30 minutes
+  const m = memoire[nom]; if (m && Date.now() - m.t < 300000) return m.v;
+  const rep = await fetch(nom + "?t=" + Math.floor(Date.now() / 60000)); if (!rep.ok) throw Error(nom + " " + rep.status);
+  const v = await rep.json(); memoire[nom] = {t:Date.now(), v}; return v;
+}
+async function obtenir(v, forcer) {
+  const t = TX[lang];
+  if (!EN_LIGNE) {
+    let rep; try { rep = await fetch(`/api/analyse?lang=${lang}&paires=${encodeURIComponent(v)}${forcer ? "&rafraichir=1" : ""}`); } catch { throw Error(t.stop); }
+    const r = await rep.json(); if (!rep.ok) throw Error(t.err + r.erreur); return r;
+  }
+  if (forcer) for (const k in memoire) delete memoire[k];
+  let g; try { g = await fichier(`data-${lang}.json`); } catch (e) { throw Error(t.err + e.message); }
+  const noms = [...new Set(v.toUpperCase().split(/[\s,،]+/).filter(Boolean).map(x => { x = x.replace(/[\/_]/g, ""); return Object.hasOwn(g.alias, x) ? g.alias[x] : x; }))].slice(0, 12);
+  const seules = noms.filter(n => g.devises_seules.includes(n)), par = new Map(g.paires.map(p => [p.paire, p]));
+  const paires = noms.filter(n => !seules.includes(n)).map(n => par.get(n) || {paire:n, erreur:g.inconnue});
+  const cd = new Set([...seules, ...paires.flatMap(p => p.devises || [])]), f = l => l.filter(c => cd.has(c.devise)).map(c => ({...c}));
+  return {...g, paires, devises_seules:seules, devises:g.devises.filter(d => cd.has(d.code)), calendrier:f(g.calendrier), a_venir:f(g.a_venir).filter(c => new Date(c.iso) > Date.now()).slice(0, 25)};
+}
+const PUCES = ["USD","EUR","GBP","JPY","CHF","CAD","AUD","NZD","EURUSD","GBPUSD","USDJPY","XAUUSD","NAS100","OIL"];
+const sens = v => v > 0 ? "h" : v < 0 ? "b" : "n";
+
+function habiller() {
+  const t = TX[lang]; document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $("cmpt").textContent = t.cmp; $("cmpi").textContent = t.cmpi; $("cv").textContent = t.contre; $("cgo").textContent = t.cgo; $("ca").setAttribute("aria-label", t.c1); $("cb").setAttribute("aria-label", t.c2); listes(); $("mart").textContent = t.mar; $("mari").textContent = t.mari; $("actt").textContent = t.act2; $("acti").textContent = t.acti; $("ago").textContent = t.go; $("aq").placeholder = t.aph; $("aq").setAttribute("aria-label", t.aph);
+  $("titre").textContent = t.titre; $("q").placeholder = t.ph; $("q").setAttribute("aria-label", t.ph); $("go").textContent = t.go; $("langue").value = lang;
+}
+// croissance économique : l'année d'abord, puis chaque trimestre
+function croissance(g, t) {
+  const x = v => v == null ? "–" : B((Math.round(v * 10) / 10) + "%"), c = (n, v, k = "") => `<div class="${k}"><span>${E(n)}</span><b>${x(v)}</b></div>`;
+  return `<h3><span>${E(t.gan)}</span></h3><div class="chiffres">
+   ${c((g.avant_prevu ? t.gatt : t.gavant).replace("%", g.annee - 1), g.avant)}${c(t.gnow.replace("%", g.sur_un_an_q ? "Q" + g.sur_un_an_q + " " + g.an_trimestres : g.annee), g.sur_un_an, "now")}
+   ${c(t.gatt.replace("%", g.annee), g.attendu)}${c(t.gatt.replace("%", g.annee + 1), g.apres)}</div>
+   ${g.trimestres.length ? `<h3 class="sous">${E(t.gtri.replace("%", g.an_trimestres))}</h3><div class="defile"><table class="tri"><thead><tr><th></th><th>${E(t.gsorti)}</th><th>${E(t.prevu)}</th><th>${E(t.gyoy)}</th></tr></thead><tbody>${g.trimestres.map(q => `<tr><td>${E(t.gq[q.q - 1])} <span class="doux" style="white-space:nowrap">${B(["1-3", "4-6", "7-9", "10-12"][q.q - 1])}</span><div class="doux">${q.iso ? B(jj(new Date(q.iso)) + "." + new Date(q.iso).getFullYear()) : ""}</div></td><td>${q.v == null ? `<span class="doux">${E(t.gpas)}</span>` : `<b>${x(q.v)}</b>`}</td><td>${x(q.prevu)}</td><td>${x(q.yoy)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+   <p class="doux">${E(t.gexp)}${g.fmi_lu ? " (" + B(g.fmi_lu.split("-").reverse().join(".")) + ")" : ""}.${g.annualise ? " " + E(t.gus) : ""}</p>`;
+}
+function indicateur(i, t) {
+  const p = i.prochain, pts = i.points == null ? "" : `<span class="tag ${sens(i.points)}">${B(sg(i.points))}</span>`;
+  const nx = p ? `<b>${B(p.date)}</b><span>${p.prevu ? E(t.attendu) + " " + B(p.prevu) : E(t.pasprevu)}</span>` : `<span>${E(t.pasdate)}</span>`;
+  return `<section class="ind">${i.pib ? croissance(i.pib, t) : ""}<h3><span>${E(i.nom)}</span>${pts}</h3><div class="chiffres">
+   <div><span>${E(t.avant)}</span><b>${B(i.precedent)}</b></div>
+   <div class="now"><span>${E(t.now)}</span><b>${B(i.actuel)}</b></div>
+   <div><span>${E(t.prevu)}</span><b>${B(i.prevu)}</b></div><div><span>${E(t.next)}</span>${nx}</div></div>
+   <p class="lecture">${i.raisons.map(P).join(lang === "ar" ? "، " : ", ")}</p>
+   <details><summary>${E(t.histo)}</summary><div class="histo">${i.historique.map(h => `<span dir="ltr">${E(h.date.slice(3))}: <b>${E(h.txt)}</b></span>`).join("")}</div>
+   <p class="doux">${i.date ? E(t.publie) + " " + B(i.date) : ""}</p><p class="doux"><b>${E(t.cest)}</b> ${E(i.explication)}</p></details></section>`;
+}
+function parJour(liste, n, ligne) {
+  let j = null; return liste.map(c => (c.jour !== j ? (j = c.jour, `<tr class="jour"><td colspan="${n}">${E(j)}</td></tr>`) : "") + ligne(c)).join("");
+}
+const nomEv = c => `${B(c.titre)}${c.sens && c.sens !== "–" ? `<div class="doux">${E(c.sens)}</div>` : ""}`;
+const FENETRE = {swing:14 * 24, day:36, scalp:24};
+function rendezVous(r, codes, t) {
+  const n = Date.now(), fin = n + FENETRE[style] * 3600e3, g = new Map();
+  [...r.a_venir, ...r.calendrier.filter(c => c.impact === "High" || (style !== "swing" && c.impact === "Medium"))].forEach(c => {
+    const d = +new Date(c.iso), k = d + c.devise; if (!codes.includes(c.devise) || d < n || d > fin) return;
+    if (!g.has(k)) g.set(k, {d, c, noms:new Set()}); g.get(k).noms.add(c.titre); });      // même minute = une seule ligne
+  const li = [...g.values()].sort((a, b) => a.d - b.d).slice(0, 6).map(({c, noms}) => { const x = [...noms];
+    return `<li>${E(c.jour)} ${B(c.heure)} · <b>${B(c.devise)}</b> ${B(x.slice(0, 2).join(", ") + (x.length > 2 ? " +" + (x.length - 2) : ""))}</li>`; });
+  return li.length ? `<ul class="m">${li.join("")}</ul>` : `<p class="doux">${E(t.rienfort)}</p>`;
+}
+function carte(r, titre, res, codes, tags, bas, t, seule) {
+  const ul = l => `<ul class="m">${l.map(x => `<li>${P(x)}</li>`).join("")}</ul>`;
+  return `<div class="bloc verdict"><div class="tete">${titre}${tags}</div><p class="gros">${E(res.texte)}</p>${seule ? "" : forces(r, codes, t)}<div class="duo">
+   ${res.raisons.length ? `<div><h3>${E(t.pourquoi)}</h3>${seule ? `<ul class="w">${pourquoiDevise(r.devises.find(d => d.code === codes[0]))}</ul>` : ul(res.raisons)}</div>` : ""}<div><h3>${E(t.dates)}</h3>${rendezVous(r, codes, t)}</div></div>
+   ${res.bascule.length ? `<h3>${E(res.sens ? t.bascule : t.bascule0)}</h3>${ul(res.bascule)}` : ""}${bas}</div>`;
+}
+// chaque devise : forte ou faible, et pourquoi (vert = la soutient, rouge = l'affaiblit)
+const pourquoiDevise = d => d.resume.raisons.map(x => `<li><span class="tag ${sens(x.p)}">${B(sg(x.p))}</span> ${P(x.t)}</li>`).join("");
+const forces = (r, codes, t) => `<h3>${E(t.forces)}</h3><div class="duo">${codes.map(c => { const d = r.devises.find(x => x.code === c);
+  return `<div class="fd"><b>${B(d.code)} ${E(d.pays)}</b> <span class="tag ${d.force === "fort" ? "h" : d.force === "faible" ? "b" : "n"}">${E(d.force_txt)} ${B(sg(d.score))}</span><ul class="w">${pourquoiDevise(d)}</ul></div>`; }).join("")}</div>`;
+function resumes(r, t) {
+  return r.paires.map(p => {
+    if (p.erreur) return `<div class="bloc verdict"><b>${B(p.paire)}</b>: ${E(p.erreur)}</div>`;
+    const x = p.resume[style], tag = x.clarte === "scalp" ? "" : (x.sens ? `<span class="tag ${sens(x.sens)}">${E(t[sens(x.sens)])}</span>` : "") + `<span class="tag n">${E(t[x.clarte])}</span>`;
+    return carte(r, B(p.paire), x, p.devises, tag, `<details><summary>${E(t.calc)}</summary><p>${P(p.macro_texte)}</p><p class="doux">${p.details.map(P).join("<br>")}</p><p>${P(p.semaine_texte)}</p></details>`, t);
+  }).join("") + r.devises.filter(d => r.devises_seules.includes(d.code)).map(d =>
+    carte(r, `<span>${B(d.code)} ${E(d.pays)}</span>`, d.resume, [d.code], `<span class="tag ${sens(d.resume.sens)}">${E(d.force_txt)} ${B(sg(d.score))}</span>`, "", t, true)).join("");
+}
+function choisirStyle(s) { style = s; garder("style", s); $("sty").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === s)); $("smart").innerHTML = resumes(dernier, TX[lang]); }
+function afficher(r) {
+  dernier = r; heures(r.calendrier); heures(r.a_venir);
+  const t = TX[lang]; let h = "";
+  if (r.avert) h += `<p class="avert">${E(r.avert)}</p>`;
+  if (EN_LIGNE && Date.now() - new Date(r.iso) > 3 * 3600e3) h += `<p class="avert">${E(t.vieux)}</p>`;
+  h += `<h2 id="s1">${E(t.verdict)}</h2><div class="styles" id="sty" role="group">${["swing", "day", "scalp"].map(k => `<button type="button" data-s="${k}">${E(t[k])}<small>${E(t.duree[k])}</small></button>`).join("")}</div><div id="smart"></div><p class="doux">${E(t.aide)}</p>`;
+  if (r.devises.length) {
+    h += `<h2 id="s2">${E(t.dev)}</h2><div class="cols">` + r.devises.map(d => `<article class="bloc dev"><div class="tete"><strong>${B(d.code)} ${E(d.pays)}</strong>
+     <span class="tag ${d.force === "fort" ? "h" : d.force === "faible" ? "b" : "n"}">${E(d.force_txt)} ${B(sg(d.score))}</span></div>${d.indicateurs.map(i => indicateur(i, t)).join("")}</article>`).join("") + `</div>`;
+    h += `<h2 id="s3">${E(t.news)}</h2><p class="doux">${E(t.impact)}</p><div class="cols">` + r.devises.map(d => `<article class="bloc"><h3>${B(d.code)} ${E(d.pays)}</h3><div id="n-${d.code}" class="doux">…</div></article>`).join("") + `</div>`;
+    h += `<h2 id="s4">${E(t.venir)}</h2><div class="bloc table"><table><tr>${t.colsv.map(c => `<th>${E(c)}</th>`).join("")}</tr>` +
+     (parJour(r.a_venir, 5, c => `<tr><td class="x">${B(c.heure)}</td><td>${B(c.devise)}</td><td>${nomEv(c)}${c.politique ? ` <span class="tag a">${E(t.pol)}</span>` : ""}</td><td class="x">${B(c.prevu)}</td><td class="x">${B(c.precedent)}</td></tr>`) || `<tr><td colspan="5">${E(t.rien)}</td></tr>`) + `</table></div>`;
+    h += `<h2 id="s5">${E(t.sem)}</h2><div class="bloc table"><table><tr>${t.cols.map(c => `<th>${E(c)}</th>`).join("")}</tr>` +
+     (parJour(r.calendrier, 6, c => `<tr><td class="x">${B(c.heure)}</td><td>${B(c.devise)}</td><td>${nomEv(c)}</td><td class="x">${c.passe ? (c.actuel === "–" ? E(t.passe) : `<b>${B(c.actuel)}</b>`) : `<span class="doux">${E(t.attente)}</span>`}</td><td class="x">${B(c.prevu)}</td><td class="x">${B(c.precedent)}</td></tr>`) || `<tr><td colspan="6">${E(t.rien)}</td></tr>`) + `</table></div>`;
+    h += `<h2 id="s6">${E(t.meth)}</h2><div class="bloc"><ul class="m">${r.methode.map(m => `<li>${P(m)}</li>`).join("")}</ul></div>`;
+    const liens = [["s1", t.verdict], ["s2", t.dev], ["s3", t.news], ["s4", t.venir], ["s5", t.sem], ["cmp", t.cmp], ["mar", t.mar], ["act", t.act2]];
+    h = `<nav>${liens.map(l => `<a href="#${l[0]}">${E(l[1])}</a>`).join("")}</nav>` + h;
+  }
+  $("res").innerHTML = h; $("sty").querySelectorAll("button").forEach(b => b.onclick = () => choisirStyle(b.dataset.s)); choisirStyle(style);
+  $("etat").className = ""; $("etat").innerHTML = `${E(t.maj)} ${E(jourDe(new Date(r.iso)))} ${B(heureDe(new Date(r.iso)))} · ${E(r.source)}${EN_LIGNE ? " · " + E(t.auto) : ""} <button id="maj" type="button" style="border:0;background:none;color:var(--accent);cursor:pointer;text-decoration:underline">${E(t.act)}</button>`;
+  $("maj").onclick = () => analyser(true).then(chargerMarches);
+}
+function titres(liste) {
+  return `<ul class="news">${liste.map(n => `<li><a href="${E(n.lien)}" target="_blank" rel="noopener noreferrer" dir="auto">${E(n.titre)}</a><div class="doux"><span class="tag ${n.theme === "banque" ? "n" : "a"}">${E(n.theme_txt)}</span><bdi>${E(n.source)}</bdi>${B(jj(new Date(n.iso)) + " " + heureDe(new Date(n.iso)))}</div></li>`).join("")}</ul>`;
+}
+async function actus(code, no) {
+  const t = TX[lang]; let h;
+  try {
+    let a; if (EN_LIGNE) { a = (await fichier(`actus-${lang}.json`))[code]; if (a.erreur) throw Error("429"); }
+    else { const rep = await fetch(`/api/actus?devise=${code}&lang=${lang}`); a = await rep.json(); if (!rep.ok) throw Error(a.erreur); }
+    h = (a.sources.length ? `<p class="doux">${E(t.vosmed)}</p>` + titres(a.sources) : "") + (a.locales.length ? `<p class="doux">${E(t.loc)}</p>` + titres(a.locales) : "") || E(t.vide);
+  } catch (e) { h = E(/429/.test(e.message) ? t.trop : t.err + e.message); }
+  const z = $("n-" + code); if (z && no === numero) { z.className = ""; z.innerHTML = h; }
+}
+async function analyser(forcer) {
+  const v = $("q").value.trim(); if (!v) { $("q").focus(); return; }
+  const no = ++numero, t = TX[lang]; garder("q", v); $("go").disabled = true; $("etat").className = ""; $("etat").textContent = EN_LIGNE ? "…" : t.charge;
+  if (!forcer) $("res").innerHTML = "";
+  try {
+    const r = await obtenir(v, forcer); if (no !== numero) return;
+    afficher(r); r.devises.forEach(d => actus(d.code, no));
+  } catch (e) { if (no === numero) { $("etat").className = "err"; $("etat").textContent = e.message; } }
+  finally { if (no === numero) $("go").disabled = false; }
+}
+PUCES.forEach(p => { const b = document.createElement("button"); b.type = "button"; b.textContent = p; b.onclick = () => { $("q").value = p; analyser(); }; $("puces").append(b); });
+$("f").onsubmit = e => { e.preventDefault(); analyser(); };
+// ---- Comparer deux devises ----
+const C_DEV = ["USD","EUR","GBP","JPY","CHF","CAD","AUD","NZD","CNY"];
+let cmpFait = false, cmpNo = 0;
+function listes() {
+  const v = (id, d) => { const x = $(id).value || lire(id, d); return C_DEV.includes(x) ? x : d; }, a = v("ca", "GBP"), b = v("cb", "USD");
+  const o = c => C_DEV.map(x => `<option${x === c ? " selected" : ""}>${x}</option>`).join("");
+  $("ca").innerHTML = o(a); $("cb").innerHTML = o(b);
+}
+const RANG = ["EUR","GBP","AUD","NZD","USD","CAD","CHF","JPY","CNY"], nomPaire = (a, b) => RANG.indexOf(a) < RANG.indexOf(b) ? a + b : b + a;      // ordre habituel du marché
+const nets = i => i.raisons.filter(x => !/\(\+0\)$/.test(x)).map(x => x.replace(/\s*\([+-]\d+\)$/, "")).join(lang === "ar" ? "، " : ", ");
+const pt = v => v == null ? "" : ` <span class="tag ${sens(v)}">${B(sg(v))}</span>`;
+function tableau(tetes, lignes) { return `<div class="bloc table"><table class="cmp"><thead><tr><th></th>${tetes.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${lignes.map(l => `<tr><td>${E(l.n)}</td>${l.c.map((x, k) => `<td${l.m === k ? ' class="mieux"' : ""}>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+function comparerDevises(r, a, b, t) {
+  const da = r.devises.find(d => d.code === a), db = r.devises.find(d => d.code === b), p = r.paires[0], D = [da, db];
+  const g = (d, k) => d.indicateurs.find(i => i.cle === k), mieux = (x, y) => x == null || y == null || x === y ? -1 : x > y ? 0 : 1, l = [], pour = [[], []];
+  for (const k of ["taux", "inflation", "chomage", "pib"]) {
+    const I = D.map(d => g(d, k)), m = mieux(I[0].points, I[1].points);
+    if (k === "pib") { const G = I.map(i => i.pib), an = v => v == null ? "–" : B(Math.round(v * 10) / 10 + "%");
+      if (G[0] && G[1]) l.push({n:t.gan, m:-1, c:G.map(x => `<b>${an(x.sur_un_an)}</b><div class="doux">${E(t.gatt.replace("%", x.annee))}: ${an(x.attendu)}</div>`)}); }
+    l.push({n:I[0].nom, m, c:I.map(i => `<b>${B(i.actuel)}</b>${pt(i.points)}<div class="doux">${E(t.prevu)} ${B(i.prevu)} · ${E(t.avant)} ${B(i.precedent)}</div>${i.prochain ? `<div class="doux">${E(t.next)}: ${B(i.prochain.date)}${i.prochain.prevu ? " (" + B(i.prochain.prevu) + ")" : ""}</div>` : ""}`)});
+    if (m >= 0) pour[m].push({e:Math.abs(I[0].points - I[1].points), h:`<b>${E(I[0].nom)}</b>: ${[m, 1 - m].map(q => `${B(D[q].code)} ${B(I[q].actuel)}${nets(I[q]) ? " (" + E(nets(I[q])) + ")" : ""}`).join(lang === "ar" ? "، مقابل " : lang === "fr" ? " contre " : " versus ")}`});
+  }
+  const tx = D.map(d => parseFloat(g(d, "taux").actuel)), ec = tx[0] - tx[1];      // même règle que le score de la paire
+  if (Math.abs(ec) >= 0.5) { const k = ec > 0 ? 0 : 1; pour[k].push({e:1, h:`<b>${E(t.cecart)}</b>: ${B(D[k].code)} ${B(tx[k] + "%")} > ${B(D[1 - k].code)} ${B(tx[1 - k] + "%")}`}); }
+  l.push({n:t.court, m:mieux(da.semaine_score, db.semaine_score), c:D.map(d => pt(d.semaine_score))});
+  l.push({n:t.total, m:mieux(da.score, db.score), c:D.map(d => `<b>${B(sg(d.score))}</b> <span class="tag ${d.force === "fort" ? "h" : d.force === "faible" ? "b" : "n"}">${E(d.force_txt)}</span>`)});
+  const tot = p.devises[0] === a ? p.macro_score : -p.macro_score, w = tot > 0 ? 0 : 1, F = D[w].code, f = D[1 - w].code, ul = x => `<ul class="m">${x.sort((i, j) => j.e - i.e).map(i => `<li>${i.h}</li>`).join("")}</ul>`;
+  const phrase = Math.abs(tot) >= 6 ? t.cfort : Math.abs(tot) >= 3 ? t.cplus : tot ? t.cpeu : t.cegal, dit = phrase.replaceAll("{a}", F).replaceAll("{b}", f);
+  return tableau(D.map(d => `${B(d.code)}<div class="doux">${E(d.pays)}</div>`), l) + `<div class="bloc verdict"><div class="tete">${E(t.cconc)}<span class="tag ${tot ? "h" : "n"}">${tot ? B(F) : E(t.n)}</span></div><p class="gros">${E(dit)}</p>
+   ${tot && pour[w].length ? `<h3>${E(t.cpourq.replace("{a}", F))}</h3>${ul(pour[w])}` : ""}${tot && pour[1 - w].length ? `<h3>${E(t.cmais.replace("{b}", f))}</h3>${ul(pour[1 - w])}` : ""}
+   ${!tot && (pour[0].length || pour[1].length) ? D.map((d, k) => pour[k].length ? `<h3>${E(t.cpour.replace("{a}", d.code))}</h3>${ul(pour[k])}` : "").join("") : ""}
+   <h3>${E(t.cpaire.replace("{p}", p.paire))}</h3><ul class="m"><li>${P(p.macro_texte)}</li>${p.details.slice(1).map(x => `<li>${P(x)}</li>`).join("")}${p.resume.prix ? `<li>${P(p.resume.prix)}</li>` : ""}<li>${P(p.semaine_texte)}</li></ul><p class="doux">${E(t.aide)}</p></div>`;
+}
+async function comparer() {
+  const a = $("ca").value, b = $("cb").value, t = TX[lang], no = ++cmpNo, z = $("cres"); garder("ca", a); garder("cb", b);
+  if (a === b) { z.innerHTML = `<p class="avert">${E(t.cmeme)}</p>`; return; }
+  $("cgo").disabled = true; z.innerHTML = `<p class="doux">${E(EN_LIGNE ? "…" : t.charge)}</p>`;
+  try {
+    const r = await obtenir(nomPaire(a, b)); if (no !== cmpNo) return;
+    z.innerHTML = (r.avert ? `<p class="avert">${E(r.avert)}</p>` : "") + comparerDevises(r, a, b, t); cmpFait = true;
+  } catch (e) { if (no === cmpNo) z.innerHTML = `<p class="avert">${E(e.message)}</p>`; }
+  finally { if (no === cmpNo) $("cgo").disabled = false; }
+}
+// ---- Actions ----
+let actNo = 0, actFait = false;
+const ALIAS_A = {"آبل":"AAPL","ابل":"AAPL","أبل":"AAPL","إنفيديا":"NVDA","انفيديا":"NVDA","مايكروسوفت":"MSFT","أمازون":"AMZN","امازون":"AMZN","جوجل":"GOOGL","غوغل":"GOOGL","GOOGLE":"GOOGL","GOOG":"GOOGL","تسلا":"TSLA","تيسلا":"TSLA","ميتا":"META","فيسبوك":"META","FACEBOOK":"META","نتفليكس":"NFLX","إنتل":"INTC","انتل":"INTC"};
+const croit = (v, t) => v == null ? "–" : v < -100 ? E(t.perte) : v >= 1000 ? B("> +1000%") : B(sg(v) + "%");      // sous -100 % : la société perd de l'argent
+const coul = v => `color:var(--${v > 0 ? "haut" : v < 0 ? "bas" : "neu"})`;
+function societes(s, t) {
+  return `<h3>${E(t.soc)}</h3><p class="doux">${E(t.soci)}</p><div class="soc"><table><thead><tr>${t.socc.map(x => `<th>${E(x)}</th>`).join("")}</tr></thead><tbody>${s.liste.map(x => `<tr data-a="${E(x.code)}"><td><button type="button">${B(x.nom)}</button><div class="doux">${B(x.code)}</div></td><td><span style="${coul(x.etat)};font-weight:600">${E(mot(x.etat, t))}</span><div class="doux">${x.semaine == null ? "" : B(sg(x.semaine) + "%")}</div></td><td style="${coul(x.benefice)}">${croit(x.benefice, t)}</td><td style="${coul(x.ventes)}">${croit(x.ventes, t)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+async function action() {
+  const t = TX[lang], no = ++actNo, z = $("ares"), v = $("aq").value.trim().toUpperCase(); if (!v) { $("aq").focus(); return; }
+  const nq = marData && marData.marches.find(m => m.societes), liste = nq ? nq.societes.liste : [];
+  const c = ALIAS_A[v] || (liste.find(x => x.code === v) || liste.find(x => x.nom.toUpperCase().startsWith(v)) || {code:v}).code;
+  let x = liste.find(y => y.code === c); garder("aq", c);
+  try {
+    if (!x && !EN_LIGNE) { z.innerHTML = `<p class="doux">…</p>`; const rep = await fetch(`/api/action?code=${encodeURIComponent(c)}`); if (rep.ok) x = await rep.json(); else if (rep.status !== 404) throw Error(t.err + (await rep.json()).erreur); }
+    if (!x && EN_LIGNE) x = (await fichier("actions.json"))[c];
+    if (no !== actNo) return; if (!x) { z.innerHTML = `<p class="avert">${E(EN_LIGNE ? t.aincl : t.ainc)}</p>`; return; }
+  } catch (e) { if (no === actNo) z.innerHTML = `<p class="avert">${E(e instanceof TypeError ? t.stop : e.message)}</p>`; return; }
+  actFait = true; const f = x.facteurs, tot = Object.values(f).reduce((a, b) => a + (b || 0), 0), r = tot >= 2 ? 1 : tot <= -2 ? -1 : 0;
+  const ef = k => f[k] == null ? "–" : `<span class="tag ${sens(f[k])}">${E(f[k] > 0 ? t.afort : f[k] < 0 ? t.afaible : t.n)}</span>`, dt = i => i ? E(jourDe(new Date(i))) + "." + new Date(i).getFullYear() : "–";
+  const pc = v => v == null ? "–" : `<b style="${coul(v)}">${B(sg(v) + "%")}</b>`;
+  z.innerHTML = `<div class="bloc verdict"><div class="tete"><bdi>${E(x.nom)}</bdi> <span dir="ltr">$${E(x.prix)}</span><span class="tag ${sens(x.etat)}">${E(mot(x.etat, t))}</span></div>
+   <p class="gros">${E(t.aprix[x.etat + 1])} ${E(t.ares[r + 1])}</p>${x.etat * r < 0 ? `<p class="avert">${E(t.acontre)}</p>` : ""}
+   <div class="chiffres"><div><span>${E(t.mj)}</span>${pc(x.jour)}</div><div><span>${E(t.msem)}</span>${pc(x.semaine)}</div><div><span>${E(t.mmois)}</span>${pc(x.mois)}</div><div><span>${E(t.moy.replace("%", 50))}</span><b>${x.m50 == null ? "–" : B("$" + x.m50)}</b></div></div>
+   <h3>${E(t.asur)}</h3><div class="table"><table class="fac"><thead><tr>${t.mfc.map(y => `<th>${E(y)}</th>`).join("")}</tr></thead><tbody>
+   <tr><td><b>${E(t.a1)}</b><div class="doux">${E(t.a1x)}</div></td><td>${x.bpa == null ? "–" : B("$" + x.bpa)}<div class="doux">${E(t.prevu)} ${x.bpa_prevu == null ? "–" : B("$" + x.bpa_prevu)}${x.surprise == null ? "" : " (" + B(sg(x.surprise) + "%") + ")"}</div></td><td>${ef("surprise")}</td></tr>
+   <tr><td><b>${E(t.a2)}</b><div class="doux">${E(t.a2x)}</div></td><td>${croit(x.benefice, t)}</td><td>${ef("benefice")}</td></tr>
+   <tr><td><b>${E(t.a3)}</b><div class="doux">${E(t.a3x)}</div></td><td>${croit(x.ventes, t)}</td><td>${ef("ventes")}</td></tr>
+   <tr><td><b>${E(t.a4)}</b><div class="doux">${E(t.a4x)}</div></td><td>${dt(x.prochain)}${x.bpa_suivant == null ? "" : `<div class="doux">${E(t.attendu)} ${B("$" + x.bpa_suivant)}</div>`}</td><td><span class="doux">${E(t.mnc)}</span></td></tr></tbody></table></div>
+   <p class="doux">${E(t.aregle)}</p><h3>${E(t.mguide)}</h3><ol class="m">${t.aguide.map(y => `<li>${E(y)}</li>`).join("")}</ol><p class="doux">${E(t.publie)} ${dt(x.publie)}. ${E(t.aide)}</p></div>`;
+}
+// ---- Or, pétrole, indices ----
+let marNo = 0, marData = null, marCode = lire("mar", "XAUUSD");
+const mot = (s, t) => s > 0 ? "▲ " + t.up : s < 0 ? "▼ " + t.down : t.flat;
+async function chargerMarches() {
+  const t = TX[lang], no = ++marNo; if (!marData) $("mres").innerHTML = `<p class="doux">…</p>`;
+  try {
+    let r; if (EN_LIGNE) r = await fichier(`marches-${lang}.json`);
+    else { const rep = await fetch(`/api/marches?lang=${lang}`); r = await rep.json(); if (!rep.ok) throw Error(t.err + r.erreur); }
+    if (no !== marNo) return; marData = r;
+    if (!r.marches.some(m => m.code === marCode)) marCode = "XAUUSD";
+    $("mpuces").innerHTML = r.marches.map(m => `<button type="button" data-m="${m.code}">${E(m.nom)}<span class="${sens(m.etat)}">${m.erreur ? "–" : E(mot(m.etat, t))}</span></button>`).join("");
+    $("mpuces").querySelectorAll("button").forEach(b => b.onclick = () => { marCode = b.dataset.m; garder("mar", marCode); marche(); });
+    const nq = r.marches.find(m => m.societes); $("al").innerHTML = nq ? nq.societes.liste.map(x => `<option value="${E(x.code)}">${E(x.nom)}</option>`).join("") : "";
+    marche(); if (actFait) action();
+  } catch (e) { if (no === marNo) $("mres").innerHTML = `<p class="avert">${E(e instanceof TypeError ? t.stop : e.message)}</p>`; }
+}
+async function marche() {
+  if (!marData) return;      // encore en chargement : le choix est retenu et s'affichera ensuite
+  const t = TX[lang], m = marData.marches.find(x => x.code === marCode), code = marCode, lg = lang, z = $("mres");
+  $("mpuces").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === code));
+  if (m.erreur) { z.innerHTML = `<p class="avert">${E(t.vide)}</p>`; return; }
+  const pc = v => `<b style="color:var(--${v > 0 ? "haut" : v < 0 ? "bas" : "neu"})">${B(sg(v) + "%")}</b>`, d = m.dates.filter(x => x.iso.length === 10 || new Date(x.iso) > Date.now());
+  z.innerHTML = `<div class="bloc verdict"><div class="tete">${E(m.nom)} <span dir="ltr">${E(m.prix)}</span><span class="tag ${sens(m.etat)}">${E(mot(m.etat, t))}</span>${m.clair ? `<span class="tag n">${E(t.mclair)}</span>` : ""}</div>
+   <p class="gros">${E(m.texte)}</p>${m.contre ? `<p class="avert">${E(m.contre)}</p>` : ""}${m.brent ? `<p class="doux">WTI ${B(m.prix)} · Brent ${B(m.brent)}</p>` : ""}
+   <div class="chiffres"><div><span>${E(t.mj)}</span>${pc(m.var.jour)}</div><div><span>${E(t.msem)}</span>${pc(m.var.semaine)}</div><div><span>${E(t.mmois)}</span>${pc(m.var.mois)}</div><div><span>${E(t.moy.replace("%", 50))}</span><b>${B(m.m50)}</b></div></div>
+   <h3>${E(t.mfac)}</h3><div class="table"><table class="fac"><thead><tr>${t.mfc.map(x => `<th>${E(x)}</th>`).join("")}</tr></thead><tbody>${m.facteurs.map(f => `<tr><td><b>${E(f.nom)}</b><div class="doux">${E(f.pourquoi)}</div></td><td>${P(f.valeur)}${f.avant ? `<div class="doux">${E(t.mavant)}: ${B(f.avant)}</div>` : ""}</td><td>${f.info || f.effet == null ? `<span class="doux">${E(f.info ? t.mnc : "–")}</span>` : `<span class="tag ${sens(f.effet)}">${f.effet > 0 ? "▲ " : f.effet < 0 ? "▼ " : ""}${E(f.effet > 0 ? t.pousse : f.effet < 0 ? t.pese : t.neutre0)}</span>`}</td></tr>`).join("")}
+   <tr><td><b>${E(t.mtot)}</b></td><td></td><td><span class="tag ${sens(m.facteurs_sens)}">${B(sg(m.total))}</span></td></tr></tbody></table></div><p class="doux">${E(t.mregle)}</p>
+   ${m.societes ? societes(m.societes, t) : m.code === "NAS100" ? `<p class="avert">${E(t.socno)}</p>` : ""}
+   <h3>${E(t.mguide)}</h3><ol class="m">${m.guide.map(x => `<li>${E(x)}</li>`).join("")}</ol>
+   <div class="duo"><div><h3>${E(t.msavoir)}</h3><ul class="m">${m.info.map(x => `<li>${E(x)}</li>`).join("")}</ul></div><div><h3>${E(t.dates)}</h3><ul class="m">${d.map(x => { const q = new Date(x.iso.length === 10 ? x.iso + "T12:00" : x.iso); return `<li>${E(jourDe(q))}${x.iso.length === 10 ? "" : " " + B(heureDe(q))} · ${E(x.nom)}</li>`; }).join("")}</ul></div></div>
+   <h3>${E(t.mnews)}</h3><div id="mnews" class="doux">…</div><p class="doux">${E(t.aide)}</p></div>`;
+  z.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { $("aq").value = b.dataset.a; action(); $("act").scrollIntoView({behavior:"smooth"}); });
+  let h; try {
+    let a; if (EN_LIGNE) { a = (await fichier(`actus-${lg}.json`))[code]; if (a.erreur) throw Error("429"); }
+    else { const rep = await fetch(`/api/actus?devise=${code}&lang=${lg}`); a = await rep.json(); if (!rep.ok) throw Error(a.erreur); }
+    h = titres([...a.sources, ...a.locales]); if (!a.sources.length && !a.locales.length) h = E(t.vide);
+  } catch (e) { h = E(/429/.test(e.message) ? t.trop : t.err + e.message); }
+  if (code === marCode && lg === lang && $("mnews")) { $("mnews").className = ""; $("mnews").innerHTML = h; }
+}
+$("af").onsubmit = e => { e.preventDefault(); action(); };
+$("cf").onsubmit = e => { e.preventDefault(); comparer(); };
+$("langue").onchange = e => { lang = e.target.value; garder("lang", lang); habiller(); if ($("q").value.trim()) analyser(); if (cmpFait) comparer(); marData = null; chargerMarches(); };
+habiller(); $("q").value = lire("q", "GBP"); analyser(); chargerMarches();
+</script></body></html>

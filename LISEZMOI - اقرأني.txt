@@ -1,0 +1,22 @@
+MACRO FOREX
+===========
+افتح "Macro Forex" من سطح المكتب: الموقع يفتح في المتصفح (http://127.0.0.1:8765).
+اكتب عملة (GBP) أو زوجًا (GBPUSD) أو عدة أزواج، ثم اضغط "حلّل".
+في آخر الصفحة: "قارن بين عملتين" مع خلاصة من الأقوى ولماذا، ثم الذهب والبترول والناسداك: طالع أم هابط ولماذا.
+وفي ناسداك: أكبر 30 شركة مع نمو الأرباح والمبيعات. وفي "حلّل سهم شركة" اكتب رمز أي سهم أمريكي (مثل NVDA).
+يحتاج إلى الإنترنت، وإلى مجلد "Calendrier Forex" بجانب هذا المجلد. لا تنقل المجلدين.
+النمو السنوي والتوقعات (صندوق النقد الدولي) في croissance_fmi.json: يحتاج إلى تحديث كلما نشر الصندوق توقعات جديدة.
+تواريخ اجتماعات البنوك المركزية لسنة 2027 موجودة في dates_banques.json.
+
+Ouvre « Macro Forex » depuis le bureau : le site s'ouvre dans le navigateur.
+Écris une devise (GBP), une paire (GBPUSD) ou plusieurs, puis « Analyser ».
+En bas de la page : « Comparer deux devises », puis or, pétrole et Nasdaq : monte ou baisse, et pourquoi.
+Nasdaq : les 30 plus grandes sociétés (bénéfices, ventes). « Analyser une action » : écris un symbole américain (ex. NVDA).
+Il faut Internet et le dossier « Calendrier Forex » à côté : ne déplace pas les dossiers.
+La croissance annuelle (FMI) est dans croissance_fmi.json : à mettre à jour à chaque nouvelle prévision du FMI.
+Les dates des banques centrales 2027 sont dans dates_banques.json.
+Le programme s'arrête seul après 24 heures sans utilisation.
+
+Sources : TradingView (chiffres ; Forex Factory en secours pour la semaine), Google News (titres de Reuters,
+CNN, New York Times, Washington Post, USA Today, Barron's, Forex Factory et presse locale).
+C'est une aide à l'analyse, pas un signal d'achat ou de vente.
