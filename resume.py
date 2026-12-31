@@ -266,6 +266,10 @@ def ajouter(r):
                            _bascule(roles, s_sw, L), L),
             "day": _bloc(dy, nom, ligne_prix(20, "m20", px["court"] if px else 0) + l_sem + pm[:1] + ampl, [], L),
             "scalp": {"sens": 0, "clarte": "scalp", "texte": L["scalp"].format(p=nom), "raisons": ampl, "bascule": []}}
+        # de quoi refaire ce résumé dans la page avec le prix en direct (voir « direct » dans index.html)
+        p["direct"] = {"pm": pm, "bascule": {s: _bascule(roles, s, L) for s in (-1, 0, 1)},
+                       "px": px and {k: px[k] for k in ("m20", "m50", "amplitude")}}
+    r["textes"] = {k: L[k] for k in ("clair", "moyen", "flou", "prix", "accord", "contre", "sem", "amplitude")}
     for d in r["devises"]:
         s = moteur._sens(d["score"]) if d["force"] != "neutre" else 0
         d["resume"] = {"sens": s, "texte": L["devise"][s].format(p=d["code"]),

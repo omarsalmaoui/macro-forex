@@ -266,7 +266,7 @@ def _mesure(sym):
     def sens(ecart, seuil):
         return 0 if abs(ecart) < seuil else 1 if ecart > 0 else -1
     m20, m50 = sum(cl[-20:]) / 20, sum(cl[-50:]) / 50
-    return {"der": der, "mois": avant, "sens_mois": sens(der - avant, ampl), "m20": m20, "m50": m50,
+    return {"der": der, "ampl": ampl, "mois": avant, "sens_mois": sens(der - avant, ampl), "m20": m20, "m50": m50,
             "court": sens(der - m20, 0.5 * ampl), "long": sens(der - m50, 0.5 * ampl),
             "var": {k: 100 * (der / cl[-1 - n] - 1) for k, n in (("jour", 1), ("semaine", 5), ("mois", MOIS))}}
 
@@ -312,7 +312,7 @@ def analyser(lang="fr"):
             sortie.append({"code": code, "nom": L["noms"][code], "erreur": True})
             continue
         for f, effet in facteurs:
-            ligne = {"cle": f, "nom": L["f"][f], "pourquoi": L["pq"][code][f], "info": effet == 0, "sens": None,
+            ligne = {"cle": f, "nom": L["f"][f], "pourquoi": L["pq"][code][f], "info": effet == 0, "poids": effet, "sens": None,
                      "effet": None, "valeur": "–", "avant": ""}
             if f in BANQUES:
                 x = macro.get(f, {}).get("taux", {}).get("dernier")
@@ -364,4 +364,6 @@ def analyser(lang="fr"):
             "m20": resume._format(p["m20"]), "m50": resume._format(p["m50"]),
             "guide": GUIDE[lang][GUIDE_DE.get(code, "us")], "societes": geants if code == "NAS100" else None,
             "facteurs": lignes, "info": L["info"][code], "dates": sorted(dates, key=lambda x: x["iso"])})
-    return {"lang": lang, "iso": datetime.now(timezone.utc).isoformat(timespec="seconds"), "marches": sortie}
+    return {"lang": lang, "iso": datetime.now(timezone.utc).isoformat(timespec="seconds"), "marches": sortie,
+            "textes": {k: L[k] for k in ("etat", "mixte", "fact", "contre", "geants", "benefices")},
+            "bases": {s: {k: p[k] for k in ("ampl", "m20", "m50")} for s, p in prix.items() if p}}
