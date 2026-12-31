@@ -41,7 +41,7 @@ def main():
                 n = (actus.actus_marche if d in actus.MOTS_MARCHES else actus.actus)(d, lang)
                 if n.get("sources") or n.get("locales"):
                     copie(d).write_text(json.dumps(n), encoding="utf-8")
-                    return d, n
+                return d, n
             except Exception as e:  # noqa: BLE001
                 print("actus", lang, d, e)
             try:

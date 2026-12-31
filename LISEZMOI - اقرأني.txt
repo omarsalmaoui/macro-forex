@@ -1,3 +1,6 @@
+الموقع في الإنترنت (الهاتف وأي متصفح): https://omarsalmaoui.github.io/macro-forex/
+Site en ligne (téléphone, tout navigateur) : https://omarsalmaoui.github.io/macro-forex/
+
 MACRO FOREX
 ===========
 افتح "Macro Forex" من سطح المكتب: الموقع يفتح في المتصفح (http://127.0.0.1:8765).
