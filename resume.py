@@ -21,6 +21,7 @@ from moteur import cf
 CACHE_S = 5 * 60
 AUTRES = {"VIX": "^VIX", "OVX": "^OVX", "SOX": "^SOX", "COPPER": "HG=F"}     # absents du calendrier d'origine
 _cache = {}
+heures = {}                 # {symbole: heure du dernier prix, en secondes}
 _verrous = defaultdict(threading.Lock)      # un par symbole : deux demandes en même temps = un seul téléchargement
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{s}?range=6mo&interval=1d"
 
@@ -97,6 +98,21 @@ def _bougies(paire):
         return _lire_bougies(paire)
 
 
+def _avec_prix_direct(rep):
+    """Bougies de Yahoo, la dernière mise au prix direct : celle du jour arrive parfois vide ou incomplète."""
+    q, m, ts = rep["indicators"]["quote"][0], rep.get("meta") or {}, rep.get("timestamp") or []
+    lignes = [(t, h, b, c) for t, h, b, c in zip(ts, q["high"], q["low"], q["close"]) if h and b and c]
+    px, quand, dec = m.get("regularMarketPrice"), m.get("regularMarketTime"), m.get("gmtoffset") or 0
+    if lignes and px and quand:
+        t, h, b, _ = lignes[-1]
+        jour, jour_px = (t + dec) // 86400, (quand + dec) // 86400
+        if jour_px == jour:
+            lignes[-1] = (t, max(h, px), min(b, px), px)
+        elif jour_px > jour:
+            lignes.append((quand, max(m.get("regularMarketDayHigh") or px, px), min(m.get("regularMarketDayLow") or px, px), px))
+    return [x[1:] for x in lignes], quand
+
+
 def _lire_bougies(paire):
     if paire in _cache and time.time() - _cache[paire][0] < CACHE_S:
         return _cache[paire][1]
@@ -111,14 +127,13 @@ def _lire_bougies(paire):
                 corps = rep.read()
                 if rep.headers.get("Content-Encoding") == "gzip":
                     corps = gzip.decompress(corps)
-                q = json.loads(corps)["chart"]["result"][0]["indicators"]["quote"][0]
-            r = [(h, b, c) for h, b, c in zip(q["high"], q["low"], q["close"]) if h and b and c]
+                r, quand = _avec_prix_direct(json.loads(corps)["chart"]["result"][0])
             break
         except Exception:  # noqa: BLE001
             continue
     r = r if r and len(r) >= 50 else None
     if r:
-        _cache[paire] = (time.time(), r)
+        _cache[paire], heures[paire] = (time.time(), r), quand
     return r
 
 
